@@ -20,6 +20,10 @@ function _hydro_render_prompt \
     --on-variable hydro_suffix_prompt
     set --local prompt_color "$_hydro_color_prompt"\e'[1m'
     test -n "$_hydro_status" && set prompt_color "$_hydro_color_error"\e'[1m'
+    set --local start
+    if test -z "$_hydro_user"; and test -z "$_hydro_container"
+        set start "$hydro_symbol_start"
+    end
     set --local user
     if test -n "$_hydro_user"
         set --local color "$_hydro_color_user"
@@ -46,5 +50,5 @@ function _hydro_render_prompt \
     end
     set --local newline
     test "$hydro_multiline" = true && set newline \n
-    set --global _hydro_prompt_text "$hydro_color_normal$hydro_prefix$_hydro_color_start$hydro_symbol_start$hydro_color_normal$user$container$_hydro_color_pwd$hydro_prefix_pwd$_hydro_pwd$hydro_suffix_pwd$hydro_color_normal $vcs$duration$newline$prompt_color$hydro_prefix_prompt$hydro_symbol_prompt$hydro_suffix_prompt$hydro_color_normal$hydro_suffix "
+    set --global _hydro_prompt_text "$hydro_color_normal$hydro_prefix$_hydro_color_start$start$hydro_color_normal$user$container$_hydro_color_pwd$hydro_prefix_pwd$_hydro_pwd$hydro_suffix_pwd$hydro_color_normal $vcs$duration$newline$prompt_color$hydro_prefix_prompt$hydro_symbol_prompt$hydro_suffix_prompt$hydro_color_normal$hydro_suffix "
 end

@@ -18,7 +18,7 @@ coreutils `logname`, and automatic Git fetching needs `flock` from util-linux.
 | `hydro_color_error` | `eb4d28` | Error and root identity color |
 | `hydro_color_duration` | `999999` | Duration color |
 | `hydro_color_start` | normal | Start-symbol color |
-| `hydro_symbol_start` | empty | Text before the prompt |
+| `hydro_symbol_start` | empty | Text before the path when no identity is shown |
 | `hydro_symbol_prompt` | `❯` | Prompt character |
 | `hydro_prefix`, `hydro_suffix` | empty | Text around the whole prompt |
 | `hydro_prefix_SECTION`, `hydro_suffix_SECTION` | empty except below | Text around visible `user`, `container`, `pwd`, `git`, `jj`, `duration` or `prompt` sections, using their colors |
