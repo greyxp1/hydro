@@ -35,7 +35,10 @@ function $_hydro_vcs --on-variable $_hydro_vcs
     end
     if test "$changed" = true
         _hydro_render_prompt
-        set --query _hydro_executing || commandline --function repaint
+        if not set --query _hydro_executing
+            set --global _hydro_duration_fresh true
+            commandline --function repaint
+        end
     end
 end
 
@@ -106,13 +109,7 @@ function _hydro_postexec --on-event fish_postexec
     set --global _hydro_cmd_duration (string join ' ' -- $out)
 end
 
-function _hydro_new_prompt --on-event fish_prompt
-    set --query _hydro_duration_fresh || set --erase _hydro_cmd_duration
-    set --erase _hydro_duration_fresh
-    _hydro_prompt
-end
-
-function _hydro_prompt --on-variable PWD --on-variable hydro_ignored_paths
+function _hydro_prompt --on-event fish_prompt --on-variable PWD --on-variable hydro_ignored_paths
     set --query _hydro_status || set --global _hydro_status ''
     if test "$_hydro_directory" != "$PWD"
         set --global _hydro_directory "$PWD"
