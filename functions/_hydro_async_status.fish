@@ -44,36 +44,31 @@ function _hydro_async_status --argument-names variable request parent dirty_symb
             test "$result[3]" = true && set details "$details$conflict_symbol"
         end
     else
-        set --local branch
-        set --local info
         set --local upstream
         for record in (command git --no-optional-locks status --porcelain=2 --branch -z 2>/dev/null | string split0)
             if string match --quiet '# branch.head *' -- "$record"
-                set branch (string sub --start 15 -- "$record")
+                set segment (string sub --start 15 -- "$record")
             else if string match --quiet '# branch.ab *' -- "$record"
                 set --local counts (string split ' ' -- "$record")
                 test "$counts[3]" != +0 && set --append upstream "$ahead_symbol"(string sub --start 2 -- "$counts[3]")
                 test "$counts[4]" != -0 && set --append upstream "$behind_symbol"(string sub --start 2 -- "$counts[4]")
             else if not string match --quiet '# *' -- "$record"
-                set info "$dirty_symbol"
+                set details "$dirty_symbol"
                 break
             end
         end
-        if test "$branch" = '(detached)'
-            set branch (command git describe --tags --exact-match HEAD 2>/dev/null)
-            if test -z "$branch"
-                set branch '@'(command git rev-parse --short HEAD 2>/dev/null)
+        if test "$segment" = '(detached)'
+            set segment (command git describe --tags --exact-match HEAD 2>/dev/null)
+            if test -z "$segment"
+                set segment '@'(command git rev-parse --short HEAD 2>/dev/null)
             end
         end
-        if test -n "$branch"
-            set segment "$branch"
-            set details "$info"
-            set --query upstream[1] && set details "$details "(string join ' ' -- $upstream)
-        end
+        set --query upstream[1] && set details "$details "(string join ' ' -- $upstream)
     end
     if test "$kind" = git; and test -z "$segment"
         set root ''
         set kind ''
+        set details ''
     end
     command kill -0 $parent 2>/dev/null && set --universal $variable $request "$root" "$kind" "$segment" "$details" "$user" "$container"
 end

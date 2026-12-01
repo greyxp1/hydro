@@ -1,23 +1,6 @@
 function _hydro_render_prompt \
-    --on-variable hydro_prefix \
-    --on-variable hydro_suffix \
-    --on-variable hydro_symbol_start \
-    --on-variable hydro_symbol_prompt \
-    --on-variable hydro_multiline \
-    --on-variable hydro_prefix_user \
-    --on-variable hydro_suffix_user \
-    --on-variable hydro_prefix_container \
-    --on-variable hydro_suffix_container \
-    --on-variable hydro_prefix_pwd \
-    --on-variable hydro_suffix_pwd \
-    --on-variable hydro_prefix_git \
-    --on-variable hydro_suffix_git \
-    --on-variable hydro_prefix_jj \
-    --on-variable hydro_suffix_jj \
-    --on-variable hydro_prefix_duration \
-    --on-variable hydro_suffix_duration \
-    --on-variable hydro_prefix_prompt \
-    --on-variable hydro_suffix_prompt
+    --on-variable=hydro_{prefix,suffix}{,_user,_container,_pwd,_git,_jj,_duration,_prompt} \
+    --on-variable=hydro_{symbol_start,symbol_prompt,multiline}
     set --local prompt_color "$_hydro_color_prompt"\e'[1m'
     test -n "$_hydro_status" && set prompt_color "$_hydro_color_error"\e'[1m'
     set --local start

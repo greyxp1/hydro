@@ -5,29 +5,23 @@ set --global _hydro_request 0
 set --global _hydro_check_identity true
 set --global _hydro_fetch _hydro_fetch_$fish_pid
 set --erase --universal $_hydro_vcs $_hydro_fetch
-set --global _hydro_vcs_value ''
 
 function $_hydro_vcs --on-variable $_hydro_vcs
     set --local reply $$_hydro_vcs
     test (count $reply) -eq 7 || return
     test "$reply[1]" = "$_hydro_request" || return
     set --erase _hydro_last_pid
-    set --local changed false
+    set --local fields _hydro_vcs_{root,kind,value,status}
     if test "$_hydro_check_identity" = true
-        if test "$_hydro_user" != "$reply[6]"; or test "$_hydro_container" != "$reply[7]"
-            set --global _hydro_user "$reply[6]"
-            set --global _hydro_container "$reply[7]"
-            set changed true
-        end
+        set --append fields _hydro_user _hydro_container
         set --global _hydro_check_identity false
     end
-    if test "$reply[2]" != "$_hydro_vcs_root"; or test "$reply[3]" != "$_hydro_vcs_kind"; or test "$reply[4]" != "$_hydro_vcs_value"; or test "$reply[5]" != "$_hydro_vcs_status"
-        set changed true
+    set --local changed false
+    for field in $fields
+        set --erase reply[1]
+        test "$$field" = "$reply[1]" || set changed true
+        set --global $field "$reply[1]"
     end
-    set --global _hydro_vcs_root "$reply[2]"
-    set --global _hydro_vcs_kind "$reply[3]"
-    set --global _hydro_vcs_value "$reply[4]"
-    set --global _hydro_vcs_status "$reply[5]"
     if test "$hydro_fetch" = true; and test "$_hydro_vcs_kind" = git; and not set --query _hydro_fetching
         set --global _hydro_fetching true
         fish --private --command '_hydro_git_fetch $argv' -- $_hydro_fetch $fish_pid "$_hydro_vcs_root" $hydro_fetch_interval &
@@ -57,26 +51,15 @@ function _hydro_pwd --on-variable hydro_pwd_max_dirs
     set directory "$(string replace --regex -- "^$(string escape --style=regex -- "$HOME")(?=/|\$)" '~' "$directory")"
     set directory (string replace --all --regex '[[:cntrl:]]' '?' -- "$directory")
     set --local separator \e'[2m/'\e'[22m'
-    if test "$directory" = '~'
-        set --global _hydro_pwd '~'
-    else if test "$directory" = /
+    set --local parts (string split / -- "$directory")
+    if test "$directory" = /
         set --global _hydro_pwd /
     else
-        set --local parts (string split / -- "$directory")
-        set --local prefix
-        if test "$parts[1]" = '~'
-            set prefix "~$separator"
-            set --erase parts[1]
-        else if test "$parts[1]" = ''
-            set prefix "$separator"
-            set --erase parts[1]
-        end
-        if test "$hydro_pwd_max_dirs" -gt 0; and test (count $parts) -gt $hydro_pwd_max_dirs
+        if test "$hydro_pwd_max_dirs" -gt 0; and test (count $parts[2..-1]) -gt $hydro_pwd_max_dirs
             set --local first -$hydro_pwd_max_dirs
-            set parts $parts[$first..-1]
-            set prefix "..$separator"
+            set parts .. $parts[$first..-1]
         end
-        set --global _hydro_pwd "$prefix$(string join "$separator" -- $parts)"
+        set --global _hydro_pwd (string join "$separator" -- $parts)
     end
     test "$argv[1]" = VARIABLE && _hydro_render_prompt
 end
@@ -113,10 +96,9 @@ function _hydro_prompt --on-event fish_prompt --on-variable PWD --on-variable hy
     set --query _hydro_status || set --global _hydro_status ''
     if test "$_hydro_directory" != "$PWD"
         set --global _hydro_directory "$PWD"
-        set --global _hydro_vcs_root ''
-        set --global _hydro_vcs_kind ''
-        set --global _hydro_vcs_value ''
-        set --global _hydro_vcs_status ''
+        for field in _hydro_vcs_{root,kind,value,status}
+            set --global $field ''
+        end
         _hydro_pwd
     end
 
@@ -135,9 +117,9 @@ end
 
 function _hydro_uninstall --on-event hydro_uninstall
     _hydro_fish_exit
-    set --names |
-        string replace --filter --regex -- "^(_?hydro_)" "set --erase \$1" |
-        source
+    for name in (string match --regex --entire '^_?hydro_' (set --names))
+        set --erase $name
+    end
     functions --erase (functions --all | string match --entire --regex "^_?hydro_")
 end
 
@@ -166,15 +148,7 @@ set --query hydro_prefix_container || set --global hydro_prefix_container '[cont
 set --query hydro_suffix_container || set --global hydro_suffix_container ']'
 
 set --global hydro_color_normal (set_color normal)
-function _hydro_color \
-    --on-variable hydro_color_pwd \
-    --on-variable hydro_color_git \
-    --on-variable hydro_color_git_status \
-    --on-variable hydro_color_error \
-    --on-variable hydro_color_prompt \
-    --on-variable hydro_color_duration \
-    --on-variable hydro_color_start \
-    --on-variable hydro_color_user
+function _hydro_color --on-variable=hydro_color_{pwd,git,git_status,error,prompt,duration,start,user}
     set --local color $argv[3]
     set --global _$color (set_color $$color)
     set --query _hydro_directory && _hydro_render_prompt
