@@ -45,7 +45,7 @@ function _hydro_async_status --argument-names variable request parent dirty_symb
         end
     else
         set --local upstream
-        for record in (command git --no-optional-locks status --porcelain=2 --branch -z 2>/dev/null | string split0)
+        for record in (command git --no-optional-locks status --porcelain=2 --branch -z --no-renames 2>/dev/null | string split0)
             if string match --quiet '# branch.head *' -- "$record"
                 set segment (string sub --start 15 -- "$record")
             else if string match --quiet '# branch.ab *' -- "$record"
